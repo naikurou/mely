@@ -269,6 +269,8 @@ p + p { margin-top: 8px; }
   font-weight: 700; cursor: pointer; text-decoration: none;
   transition: transform .15s;
 }
+/* les libellés de bouton restent sur une ligne (icône + mot côte à côte) */
+.btn { white-space: nowrap; }
 .btn.plein { background: var(--accent); color: var(--sur-accent); }
 .btn.large { width: 100%; }
 .btn.discret { border-color: var(--trait); }
@@ -478,3 +480,168 @@ input[type="date"], input[type="time"] { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ==================================================================
+   Personnes de confiance (écran « Ça ne va pas »)
+   ================================================================== */
+.contact-confiance {
+  background: var(--carte); border: 2px solid var(--accent);
+  border-radius: 20px; padding: 12px 14px; margin-bottom: 10px;
+}
+.contact-confiance .ico { margin-right: 6px; }
+.contact-confiance .rangee { margin-top: 10px; flex-wrap: nowrap; }
+.contact-confiance .rangee > .btn { flex: 1 1 0; padding: 0 10px; }
+.carte-contact + .carte-contact { border-top: 1px solid var(--trait); padding-top: 14px; }
+
+/* ==================================================================
+   Jeux
+   ================================================================== */
+.choix-main { margin: 4px 0 6px; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puces button {
+  min-height: 48px; padding: 0 14px; border-radius: 999px;
+  border: 2px solid var(--trait); background: var(--fond); font-weight: 700; cursor: pointer;
+}
+.puces button[aria-pressed="true"] { border-color: var(--accent); background: var(--carte-forte); }
+
+/* Cartes des jeux : décor dégradé en haut, texte sur aplat en dessous */
+.grille-jeux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.carte-jeu {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--carte); border-radius: var(--rayon); overflow: hidden;
+  text-decoration: none; color: var(--encre); padding: 0 0 12px;
+  transition: transform .15s, box-shadow .3s;
+}
+.carte-jeu:active { transform: scale(.96); box-shadow: 0 0 22px var(--halo); }
+.carte-jeu .deco-jeu {
+  display: grid; place-items: center; height: 74px; font-size: 2.1rem;
+  background: var(--degrade); margin-bottom: 8px;
+}
+.carte-jeu b, .carte-jeu small { padding: 0 12px; }
+.carte-jeu small { color: var(--doux); font-size: .85rem; }
+
+.titre-jeu { margin-bottom: 10px; }
+.consigne p { font-size: 1.05rem; }
+.zone-jeu { position: relative; }
+.zone-jeu > * + * { margin-top: 12px; }
+.toile {
+  display: block; border-radius: var(--rayon); background: var(--carte);
+  touch-action: none;                  /* le doigt dessine, la page ne défile pas */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.avancement { height: 8px; border-radius: 8px; background: var(--trait); overflow: hidden; }
+.avancement span {
+  display: block; height: 100%; background: var(--degrade);
+  transform-origin: left; transition: transform .4s ease-out;
+}
+
+/* Résultat */
+.resultat .message { margin-bottom: 8px; }
+.etoiles { color: #ffc93c; font-size: 1.5rem; letter-spacing: 2px; }
+.etoiles .vides { color: var(--trait); }
+.progres { font-weight: 700; margin: 6px 0 10px; }
+.mesures { list-style: none; }
+.mesures li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--trait); }
+.mesures li:first-child { border-top: 0; }
+.mesures li span { color: var(--doux); }
+.graphique { width: 100%; height: 80px; margin-top: 10px; }
+
+/* Formes à glisser */
+.aire-formes {
+  position: relative; border-radius: var(--rayon); background: var(--carte);
+  touch-action: none; overflow: hidden; -webkit-user-select: none; user-select: none;
+}
+.silhouette, .piece { position: absolute; }
+.silhouette svg, .piece svg { width: 100%; height: 100%; display: block; }
+.silhouette .contour g { stroke: var(--doux); stroke-width: 4; stroke-dasharray: 6 6; fill: var(--fond); }
+.silhouette.remplie .contour g { stroke: #ffc93c; stroke-dasharray: none; }
+.piece { cursor: grab; touch-action: none; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); z-index: 1; }
+.piece.tenue { transition: none; z-index: 3; filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
+.piece.posee { z-index: 0; }
+
+/* Écriture */
+.titre-modele { text-align: center; font-size: 1.15rem; }
+.lettre-ar { font-size: 2rem; line-height: 1; vertical-align: middle; margin: 0 4px; }
+.cadre-ecriture { display: flex; justify-content: center; }
+.retour-ecriture { min-height: 1.5em; }
+
+/* Rythme */
+.consigne-rythme { font-family: var(--titre); font-size: 1.3rem; font-weight: 600; min-height: 1.6em; }
+.pulse { display: grid; place-items: center; height: 150px; }
+.pulse span {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: var(--degrade); transform: scale(.55); will-change: transform;
+}
+.ligne-etoiles { display: flex; justify-content: center; gap: 10px; min-height: 2rem; color: #ffc93c; font-size: 1.3rem; }
+.ligne-etoiles i { font-style: normal; }
+.etoile-pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+.pads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pads.un { grid-template-columns: 1fr; }
+.pad {
+  min-height: 150px; border-radius: 30px; border: 3px solid var(--trait);
+  background: var(--carte); font-size: 2.4rem; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.pad span { font-size: 1rem; font-weight: 700; }
+.pad.attendu { border-color: var(--accent); background: var(--carte-forte); }
+.pad.allume { border-color: #ffc93c; background: var(--carte-forte); transform: scale(1.04); }
+.pad.tape { animation: tape .25s ease-out; }
+@keyframes tape { 50% { transform: scale(.94); } }
+
+/* Chiffres */
+.grand-nombre { font-family: var(--titre); font-size: 3rem; font-weight: 600; text-align: center; line-height: 1.2; }
+.grand-mot { font-family: var(--titre); font-size: 1.6rem; font-weight: 600; text-align: center; margin: 8px 0 14px; }
+.choix-reponses { display: grid; gap: 10px; }
+.choix-reponses .btn { font-size: 1.05rem; min-height: 58px; white-space: normal; text-align: center; padding: 8px 16px; }
+.choix-reponses .btn.juste { border-color: #ffc93c; background: var(--carte-forte); }
+.choix-reponses .btn.juste::after { content: " ✓"; }
+.choix-reponses .btn.choisi { opacity: .6; }
+
+.ligne-nombres { padding: 34px 22px 46px; touch-action: none; background: var(--carte); border-radius: var(--rayon); margin: 10px 0; cursor: pointer; }
+.ligne-nombres .piste { position: relative; height: 24px; }
+.ligne-nombres .rail { position: absolute; left: 0; right: 0; top: 10px; height: 5px; border-radius: 5px; background: var(--doux); }
+.graduation {
+  position: absolute; top: 28px; transform: translateX(-50%);
+  font-size: .85rem; color: var(--doux); white-space: nowrap;
+}
+.graduation::before { content: ""; position: absolute; left: 50%; top: -20px; width: 3px; height: 14px; background: var(--doux); transform: translateX(-50%); }
+.curseur, .vrai { position: absolute; top: -8px; transform: translateX(-50%); }
+.curseur i {
+  display: block; width: 30px; height: 40px; border-radius: 15px;
+  background: var(--accent); border: 3px solid var(--fond);
+}
+.vrai i::before { content: "★"; color: #ffc93c; font-size: 1.9rem; font-style: normal; line-height: 1; display: block; margin-top: -26px; }
+.vrai b { position: absolute; top: -50px; left: 50%; transform: translateX(-50%); background: var(--fond); padding: 0 8px; border-radius: 8px; }
+
+.nuage-points { position: relative; height: 220px; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.nuage-points i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); }
+.nuage-points.voile i { opacity: 0; transition: opacity .2s; }
+
+.ticket p { font-size: 1.1rem; }
+.plateau-monnaie {
+  min-height: 110px; border: 3px dashed var(--accent); border-radius: var(--rayon);
+  padding: 10px; background: var(--carte);
+}
+#dans-main { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.caisse { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0 6px; }
+.ticket { margin-bottom: 12px; }
+.piece-monnaie, .billet {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 800; color: #2a0f2b; cursor: grab; touch-action: none; line-height: 1.05;
+  -webkit-user-select: none; user-select: none;
+}
+.piece-monnaie {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc93c 60%, #d99a00);
+  border: 3px solid #b37f00; font-size: 1.1rem;
+}
+.piece-monnaie.cuivre { background: radial-gradient(circle at 35% 30%, #ffd9c4, #e0895c 60%, #a8552b); border-color: #8a4420; }
+.billet {
+  width: 86px; height: 52px; border-radius: 10px; font-size: 1.1rem;
+  background: #c7f0d8; border: 3px solid #4c9a6a;
+}
+.piece-monnaie small, .billet small { font-size: .7rem; font-weight: 700; }
+.piece-monnaie.tenue, .billet.tenue { position: relative; z-index: 5; }
+.mini.piece-monnaie { width: 46px; height: 46px; font-size: .95rem; }
+.mini.billet { width: 70px; height: 44px; }

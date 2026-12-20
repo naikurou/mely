@@ -9,12 +9,13 @@
 //          Après ajout ou renommage d'un fichier, l'ajouter à FICHIERS.
 // Les données de Melyna (localStorage) ne sont jamais touchées par une mise à jour.
 
-const VERSION = "2026-12-20a";
+const VERSION = "2026-12-20b";
 const CACHE = "mely-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest",
   "css/style.css",
-  "js/textes.js", "js/donnees.js", "js/ics.js", "js/fete.js", "js/app.js", "js/rappels.js",
+  "js/textes.js", "js/donnees.js", "js/ics.js", "js/fete.js", "js/aide.js", "js/app.js", "js/rappels.js",
+  "js/jeux/moteur.js", "js/jeux/precision.js", "js/jeux/ecriture.js", "js/jeux/rythme.js", "js/jeux/chiffres.js",
   "fonts/fredoka.woff2",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];

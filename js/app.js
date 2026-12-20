@@ -203,7 +203,7 @@
     html += ev ? Rappels.ligneEvenement(ev) : '<p class="doux">' + t("rien_a_venir") + '</p>';
     html += '</div>';
 
-    html += '<button class="btn-brille" data-action="aller" data-vers="#/jeux"><span>✨ ' + t("seance_bouton") + '</span></button>';
+    html += '<button class="btn-brille" data-action="aller" data-vers="#/jeux/seance"><span>✨ ' + t("seance_bouton") + '</span></button>';
     return html;
   }, { onglet: "aujourdhui", apres: majToutFait });
 
@@ -225,13 +225,6 @@
     el.hidden = !s;
     if (change) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   }
-
-  // ---------- Jeux (étapes suivantes) ----------
-  route(/^\/jeux$/, function () {
-    return '<div class="haut"><span></span>' + boutonSos() + '</div>' +
-      '<h1>🎯 ' + t("onglet_jeux") + '</h1>' +
-      '<div class="carte message">' + mascotte() + '<p><b>' + t("bientot") + '</b><br>' + t("bientot_jeux") + '</p></div>';
-  }, { onglet: "jeux" });
 
   // ---------- Calme ----------
   route(/^\/calme$/, function () {
@@ -286,17 +279,8 @@
       t("sos_titre") + '</b><br>' + t("sos_phrase") + '</p></div>' +
       '<button class="btn-brille" data-action="aller" data-vers="#/respirer"><span>🫧 ' + t("sos_respirer") + '</span></button>' +
       '<h2>' + t("sos_appeler") + '</h2>';
-    if (p.contactTel) {
-      html += '<a class="tel" href="tel:' + esc(p.contactTel.replace(/[^\d+]/g, "")) + '"><span class="ico">💗</span><span>' +
-        esc(p.contactNom || t("sos_contact")) + '<small>' + t("sos_contact") + '</small></span></a>';
-    }
-    html += '<a class="tel" href="tel:0800235236"><span class="ico">📞</span><span>' + t("sos_fsj") +
-      ' · 0 800 235 236<small>' + t("sos_fsj_detail") + '</small></span></a>' +
-      '<a class="tel" href="tel:3114"><span class="ico">📞</span><span>' + t("sos_3114") +
-      '<small>' + t("sos_3114_detail") + '</small></span></a>';
-    if (!p.contactTel) {
-      html += '<p class="doux petit">Tu peux ajouter ta personne de confiance dans Moi.</p>';
-    }
+    // Personnes de confiance puis numéros d'aide du pays choisi (voir aide.js).
+    html += Aide.blocAppels(esc);
     return html;
   }, { sansBarre: true });
 
@@ -372,10 +356,10 @@
         '<small>Pour le traitement de midi, je me base sur ces jours.</small></div>';
     }
     if (n === 5) {
-      html += '<h1>💗 Ta personne de confiance</h1>' +
-        '<p style="margin-bottom:14px">Quelqu\'un que tu peux appeler en un geste quand ça ne va pas.</p>' +
-        '<label class="champ"><span>Prénom</span><input type="text" id="cnom" value="' + esc(p.contactNom) + '"></label>' +
-        '<label class="champ"><span>Numéro</span><input type="tel" id="ctel" value="' + esc(p.contactTel) + '"></label>';
+      html += '<h1>💗 Tes personnes de confiance</h1>' +
+        '<p style="margin-bottom:14px">Des proches que tu peux appeler en un geste quand ça ne va pas.</p>' +
+        '<div class="champ"><span>Tu es en</span>' + Aide.choixPays(esc) + '<small>Pour afficher les bons numéros d\'aide.</small></div>' +
+        '<div id="form-contacts">' + Aide.formulaireContacts(esc, 2) + '</div>';
     }
     return html + piedBienvenue(n);
   }, { sansBarre: true });
@@ -408,8 +392,7 @@
       if (midi && midi.jours.join() === avant) midi.jours = p.joursCours.slice();
     }
     if (n === 5) {
-      p.contactNom = document.getElementById("cnom").value.trim();
-      p.contactTel = document.getElementById("ctel").value.trim();
+      Aide.lireContacts(document.getElementById("form-contacts"));
     }
     D.sauver();
   }
@@ -445,9 +428,9 @@
       "« Traitement du matin » au lieu du nom du médicament.");
     html += '</div>';
 
-    html += '<h2>💗 ' + t("contact") + '</h2><div class="carte">' +
-      '<label class="champ"><span>Prénom</span><input type="text" id="cnom" value="' + esc(p.contactNom) + '"></label>' +
-      '<label class="champ"><span>Numéro</span><input type="tel" id="ctel" value="' + esc(p.contactTel) + '"></label>' +
+    html += '<h2>💗 ' + t("contact") + '</h2><div class="carte" id="form-contacts">' +
+      '<div class="champ"><span>Je suis en</span>' + Aide.choixPays(esc) + '<small>Les numéros d\'aide changent selon le pays.</small></div>' +
+      Aide.formulaireContacts(esc, 3) +
       '<button class="btn large" data-action="contact">✓ ' + t("enregistrer") + '</button></div>';
 
     html += '<h2>💾 ' + t("donnees") + '</h2><div class="carte">' +
@@ -550,9 +533,12 @@
       vue.querySelectorAll('[data-action="main"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b === el)); });
     },
     contact: function () {
-      D.etat.profil.contactNom = document.getElementById("cnom").value.trim();
-      D.etat.profil.contactTel = document.getElementById("ctel").value.trim();
+      Aide.lireContacts(document.getElementById("form-contacts"));
       D.sauver(); toast("Enregistré ✓");
+    },
+    pays: function (el) {
+      D.etat.profil.pays = el.dataset.pays; D.sauver();
+      vue.querySelectorAll('[data-action="pays"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b === el)); });
     },
     sauvegarder: sauvegarder,
     effacer: function () {
@@ -581,13 +567,17 @@
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-action]");
     if (!el) return;
-    var a = actions[el.dataset.action] || Rappels.actions[el.dataset.action];
+    var a = actions[el.dataset.action] || Rappels.actions[el.dataset.action] || (window.Jeux && Jeux.actions[el.dataset.action]);
     if (a) { ev.preventDefault(); a(el, ev); }
   });
   document.addEventListener("change", function (ev) {
     if (ev.target.id === "fichier-restaurer" && ev.target.files[0]) restaurer(ev.target.files[0]);
   });
-  window.addEventListener("hashchange", function () { arreterRespiration(); rendre(); });
+  window.addEventListener("hashchange", function () {
+    arreterRespiration();
+    if (window.Jeux) Jeux.arreter();
+    rendre();
+  });
 
   // Quand on revient dans l'appli après minuit, l'écran du jour se met à jour.
   var jourAffiche = Dt.cleJour();

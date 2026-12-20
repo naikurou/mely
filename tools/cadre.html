@@ -4,4 +4,13 @@
 <iframe id="f" width="375" height="812" style="border:0"></iframe>
 <script>var h = new URLSearchParams(location.search).get("h"); if (h) document.getElementById("f").height = h;</script>
 <script>document.getElementById("f").src = new URLSearchParams(location.search).get("u");</script>
+<script>
+// ?clic=sélecteur : une fois l'appli chargée, touche cet élément (pour photographier un jeu lancé)
+var clic = new URLSearchParams(location.search).get("clic"), nbChargements = 0;
+document.getElementById("f").addEventListener("load", function () {
+  var w = this.contentWindow;
+  if (!clic || !w.App || nbChargements++) return;
+  setTimeout(function () { var e = w.document.querySelector(clic); if (e) e.click(); }, 600);
+});
+</script>
 </body></html>

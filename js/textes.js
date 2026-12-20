@@ -131,7 +131,7 @@ window.TEXTES = {
     main_gauche: "Gauche",
     coucher: "Heure du coucher",
     jours_cours: "Jours de cours",
-    contact: "Personne de confiance",
+    contact: "Personnes de confiance",
     donnees: "Mes données",
     sauvegarder: "Sauvegarder mes données",
     restaurer: "Restaurer",

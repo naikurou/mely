@@ -70,8 +70,11 @@
         main: "droite",
         coucher: "22:30",
         joursCours: [1, 2, 3, 4, 5],   // 0 = dimanche
-        contactNom: "",
+        pays: "DZ",              // pays où elle se trouve : numéros d'aide (aide.js)
+        contacts: [],            // personnes de confiance [{nom, tel}]
+        contactNom: "",          // ancien format (un seul contact), repris dans contacts
         contactTel: "",
+        monnaie: "EUR",          // jeu de la monnaie : EUR ou DZD
         calTitresDiscrets: true  // dans le Calendrier : « Traitement du matin » plutôt que le nom saisi
       },
       // Traitements : libellé générique + nom facultatif saisi par elle.
@@ -94,6 +97,8 @@
       // Ce qui a été fait, jour par jour : { "2026-12-20": { prises: {matin: "07:42"}, soiree: {sac: true}, ordonnance: true } }
       journal: {},
       calendrier: { methode: "", dernierExport: "" },
+      // Jeux : { cibles: { niveau: 3, seances: [{ date, score, mesures, main }] }, … }
+      jeux: {},
       derniereSauvegarde: ""
     };
   }
@@ -157,7 +162,7 @@
     if (!j) return false;
     return Object.keys(j.prises || {}).length > 0 ||
       Object.keys(j.soiree || {}).length > 0 ||
-      !!j.ordonnance || !!j.evenement || !!j.seance;
+      !!j.ordonnance || !!j.evenement || !!j.seance || !!j.jeu || !!j.respiration;
   }
 
   // Série : jours d'affilée jusqu'à aujourd'hui (ou hier, si rien encore aujourd'hui).

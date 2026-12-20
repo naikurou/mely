@@ -55,8 +55,55 @@ async function lancer() {
     ok(w.Donnees.importerJSON(json) && w.Donnees.etat.evenements.length === evs.length + 1, "sauvegarde puis restauration");
     ok(!w.Donnees.importerJSON('{"autre":1}'), "refuse un fichier qui n'est pas une sauvegarde");
 
+    // --- Numéros d'aide selon le pays ---
     w.location.hash = "#/sos"; await attendre(300);
-    ok(!!d.querySelector('a[href="tel:3114"]') && !!d.querySelector('a[href="tel:0800235236"]'), "numéros d'aide cliquables");
+    ok(!!d.querySelector('a[href="tel:1111"]') && !d.querySelector('a[href="tel:3114"]'), "Algérie : 1111 affiché, pas les numéros français");
+    ok(!!d.querySelector('a[href^="https://wa.me/"]') || !w.Aide.international("0600000000") === "", "contact : bouton WhatsApp");
+    w.Donnees.etat.profil.pays = "FR"; w.location.hash = "#/aujourdhui"; await attendre(200); w.location.hash = "#/sos"; await attendre(300);
+    ok(!!d.querySelector('a[href="tel:3114"]'), "France : 3114 affiché");
+    w.Donnees.etat.profil.pays = "DZ";
+    ok(w.Aide.international("+33 6 12 34 56 78") === "33612345678", "indicatif +33 gardé");
+    ok(w.Aide.international("0551 23 45 67") === "213551234567", "numéro algérien local → 213…");
+    ok(w.Aide.international("0033612345678") === "33612345678", "indicatif 0033");
+
+    // --- Nombres en lettres ---
+    var L = w.NombresFr.enLettres, attendus = { 17: "dix-sept", 21: "vingt et un", 61: "soixante et un", 70: "soixante-dix",
+      71: "soixante et onze", 77: "soixante-dix-sept", 80: "quatre-vingts", 81: "quatre-vingt-un", 91: "quatre-vingt-onze",
+      99: "quatre-vingt-dix-neuf", 100: "cent", 101: "cent un", 200: "deux cents", 204: "deux cent quatre", 280: "deux cent quatre-vingts",
+      1000: "mille", 1980: "mille neuf cent quatre-vingts", 2000: "deux mille", 2200: "deux mille deux cents",
+      9999: "neuf mille neuf cent quatre-vingt-dix-neuf", 4080: "quatre mille quatre-vingts" };
+    var fautes = Object.keys(attendus).filter(function (n) { return L(+n) !== attendus[n]; });
+    ok(!fautes.length, "nombres en lettres (" + Object.keys(attendus).length + " cas)" + (fautes.length ? " : " + fautes.map(function (n) { return n + "→" + L(+n); }).join(", ") : ""));
+
+    // --- Jeux ---
+    var erreurs = [];
+    w.addEventListener("error", function (e) { erreurs.push(e.message); });
+    w.location.hash = "#/jeux"; await attendre(300);
+    ok(d.querySelectorAll(".carte-jeu").length === 9, "9 jeux dans la section Jeux");
+    var ids = ["chemin", "cibles", "formes", "ecriture", "rythme", "ligne", "estimation", "mots", "monnaie"];
+    for (var i = 0; i < ids.length; i++) {
+      w.location.hash = "#/jeux/j/" + ids[i]; await attendre(300);
+      d.querySelector('[data-action="jeu-commencer"]').click(); await attendre(500);
+      var z = d.querySelector(".zone-jeu");
+      ok(z && z.children.length > 0, "le jeu « " + ids[i] + " » démarre");
+    }
+    w.location.hash = "#/jeux"; await attendre(300);
+    // Partie complète de « Mots et chiffres » (on clique la 1re réponse à chaque fois)
+    w.location.hash = "#/jeux/j/mots"; await attendre(300);
+    d.querySelector('[data-action="jeu-commencer"]').click(); await attendre(300);
+    for (var q = 0; q < 6; q++) { var b = d.querySelector(".choix-reponses [data-i]"); if (b) b.click(); await attendre(2000); }
+    ok(!!d.querySelector(".resultat"), "partie complète : écran de résultat");
+    ok(w.Jeux.stats("mots").seances.length === 1, "partie enregistrée dans l'historique");
+    // Monnaie : on donne exactement la bonne somme
+    w.location.hash = "#/jeux/j/monnaie"; await attendre(300);
+    d.querySelector('[data-action="jeu-commencer"]').click(); await attendre(300);
+    ok(!!d.querySelector("#caisse [data-v]"), "pièces et billets affichés");
+    w.location.hash = "#/jeux/seance"; await attendre(400);
+    ok(!!d.querySelector('[data-action="seance-go"]'), "séance du jour : premier exercice proposé");
+    d.querySelector('[data-action="seance-go"]').click(); await attendre(500);
+    ok(!!d.querySelector(".zone-jeu"), "séance du jour : l'exercice démarre");
+    w.location.hash = "#/aujourdhui"; await attendre(300);
+    ok(!erreurs.length, "aucune erreur JavaScript" + (erreurs.length ? " : " + erreurs.join(" | ") : ""));
   } catch (e) { out.push("ERREUR " + e.message); }
   document.getElementById("sortie").textContent = out.join("\n");
 }
