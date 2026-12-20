@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Test : le service worker met-il bien TOUS les fichiers de l'appli en cache (= marche hors ligne) ? -->
+<html lang="fr"><head><meta charset="utf-8"><title>Test hors ligne</title></head><body><pre id="sortie">en cours…</pre>
+<script>
+// On enregistre le service worker puis on regarde le cache toutes les 300 ms (10 s max).
+navigator.serviceWorker.register("../sw.js").catch(function (e) { document.getElementById("sortie").textContent = "ERREUR " + e; });
+var essais = 0;
+(function regarder() {
+  caches.keys().then(function (cles) {
+    var c = cles.filter(function (k) { return k.indexOf("mely-") === 0; })[0];
+    return c ? caches.open(c).then(function (cache) { return cache.keys(); }).then(function (reqs) { return [c, reqs]; }) : [null, []];
+  }).then(function (r) {
+    if (r[1].length >= 15 || ++essais > 33) {
+      document.getElementById("sortie").textContent = "cache : " + r[0] + "\n" + r[1].length + " fichiers\n" +
+        r[1].map(function (q) { return new URL(q.url).pathname; }).join("\n");
+    } else setTimeout(regarder, 300);
+  });
+})();
+</script></body></html>

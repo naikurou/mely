@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<!-- Outil de test : affiche une page dans un cadre de 375 × 812 (taille d'un iPhone). ?u=adresse -->
+<html><body style="margin:0;background:#000">
+<iframe id="f" width="375" height="812" style="border:0"></iframe>
+<script>var h = new URLSearchParams(location.search).get("h"); if (h) document.getElementById("f").height = h;</script>
+<script>document.getElementById("f").src = new URLSearchParams(location.search).get("u");</script>
+</body></html>

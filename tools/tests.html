@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Tests automatiques (Nahil / Claude) : fabrique un .ics avec des données FICTIVES en mémoire
+     et vérifie qu'il respecte la norme. Ne modifie pas les données enregistrées. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Tests Mely</title></head><body><pre id="sortie"></pre>
+<script src="../js/textes.js"></script><script src="../js/donnees.js"></script><script src="../js/ics.js"></script>
+<script>
+var out = [];
+function ok(cond, nom) { out.push((cond ? "OK   " : "ÉCHEC ") + nom); }
+Donnees.charger();
+var e = Donnees.etat;
+e.traitements[0].nom = "Nom, avec; virgule";
+e.traitements[1].jours = [1, 2, 4, 5];
+e.ordonnance = { actif: true, derniere: "2026-12-01", intervalle: 28 };
+e.evenements = [
+  { id: "x1", type: "devoir", titre: "Rédaction très longue pour tester le pliage des lignes à soixante-quinze octets 📚✨", date: "2099-12-24", heure: "18:00", lieu: "Anglais", etapes: [{ id: "a", texte: "Lire" }] },
+  { id: "x2", type: "rdv", titre: "Ergo", date: "2099-12-22", heure: "14:00", lieu: "Cabinet" }
+];
+e.profil.calTitresDiscrets = false;
+var ics = Ics.fabriquer({ traitements: true, ordonnance: true, ecrans: true, evenements: true });
+var lignes = ics.split("\r\n");
+ok(lignes.every(function (l) { return new TextEncoder().encode(l).length <= 75; }), "aucune ligne de plus de 75 octets");
+ok(!/[^\r]\n/.test(ics), "fins de ligne CRLF");
+["VCALENDAR", "VEVENT", "VALARM"].forEach(function (b) {
+  ok(ics.split("BEGIN:" + b).length === ics.split("END:" + b).length, b + " équilibré");
+});
+ok((ics.match(/BEGIN:VEVENT/g) || []).length === 7, "7 événements (3 traitements, ordonnance, écrans, 2 RDV/devoirs)");
+ok(ics.indexOf("Nom\\, avec\\; virgule") > -1, "virgule et point-virgule échappés");
+ok(ics.indexOf("BYDAY=MO,TU,TH,FR") > -1, "jours du traitement de midi");
+ok(ics.indexOf("DTSTART;VALUE=DATE:20261229") > -1, "ordonnance : 1er déc. + 28 j = 29 déc.");
+ok(ics.indexOf("TRIGGER:-P4DT15H") > -1 && ics.indexOf("TRIGGER:-PT15H") > -1, "ordonnance : alarmes J-5 et veille à 9 h");
+ok(/DTSTART:\d{8}T210000/.test(ics), "écrans à 21 h pour un coucher à 22 h 30");
+ok(ics.indexOf("TRIGGER:-P1D") > -1 && ics.indexOf("TRIGGER:-PT1H") > -1, "RDV : la veille et 1 h avant");
+e.profil.calTitresDiscrets = true;
+ok(Ics.fabriquer({ traitements: true }).indexOf("virgule") === -1, "titres discrets : le nom saisi n'apparaît pas");
+ok(Ics.fabriquer({}) === "", "rien de coché : pas de fichier");
+ok(Dates.heureLisible("07:30") === "7 h 30" && Dates.heureLisible("20:00") === "20 h", "heures lisibles");
+ok(Dates.versHHMM(Dates.minutes("00:30") - 90) === "23:00", "écrans avant un coucher après minuit");
+document.getElementById("sortie").textContent = out.join("\n") + "\n\n" + ics;
+</script></body></html>

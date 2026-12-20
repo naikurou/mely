@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Outil de test (Nahil) : remplit l'appli avec des données FICTIVES pour voir les écrans.
+     ?vers=/aujourdhui&theme=bonbon&vide=1   (vide=1 : efface tout pour revoir le premier lancement)
+     ATTENTION : écrase les données du navigateur utilisé. Ne jamais ouvrir sur l'iPhone de Melyna. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Démo Mely</title></head><body>
+<script>
+// Sécurité : ne fonctionne que sur le PC (jamais en ligne), pour ne pas écraser de vraies données.
+if (["localhost", "127.0.0.1"].indexOf(location.hostname) === -1) {
+  document.body.textContent = "Page de test réservée au PC.";
+  throw new Error("demo bloquée hors PC");
+}
+var q = new URLSearchParams(location.search);
+function cle(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dans(n) { var d = new Date(); d.setDate(d.getDate() + n); return cle(d); }
+if (q.get("vide")) {
+  localStorage.removeItem("mely-donnees");
+} else {
+  var journal = {};
+  for (var i = 1; i <= 3; i++) journal[dans(-i)] = { prises: { matin: "07:40", soir: "20:05" }, soiree: { sac: true } };
+  journal[dans(0)] = { prises: { matin: "07:35" }, soiree: {} };
+  localStorage.setItem("mely-donnees", JSON.stringify({
+    version: 1, bienvenueFaite: true,
+    profil: { prenom: "Melyna", theme: q.get("theme") || "galaxie", fond: q.get("fond") || "etoiles", coucher: "22:30",
+              contactNom: "Contact test", contactTel: "0600000000", tailleTexte: +(q.get("taille") || 1) },
+    traitements: [
+      { id: "matin", libelle: "Traitement du matin", nom: "", heure: "07:30", jours: [0,1,2,3,4,5,6], actif: true },
+      { id: "midi", libelle: "Traitement de midi", nom: "", heure: "12:15", jours: [0,1,2,3,4,5,6], actif: true },
+      { id: "soir", libelle: "Traitement du soir", nom: "", heure: "20:00", jours: [0,1,2,3,4,5,6], actif: true }
+    ],
+    ordonnance: { actif: true, derniere: dans(-25), intervalle: 28 },
+    evenements: [
+      { id: "ev1", type: "rdv", titre: "Ergothérapie", date: dans(2), heure: "14:00", lieu: "Cabinet", fait: false },
+      { id: "ev2", type: "devoir", titre: "Rédaction d'anglais", date: dans(4), heure: "18:00", lieu: "Anglais", fait: false,
+        etapes: [{ id: "a", texte: "Lire la consigne", fait: true }, { id: "b", texte: "Faire un brouillon", fait: true },
+                 { id: "c", texte: "Relire", fait: false }, { id: "d", texte: "Envoyer", fait: false }] }
+    ],
+    journal: journal,
+    calendrier: { modifie: true, methode: "" }
+  }));
+}
+location.replace("../index.html#" + (q.get("vers") || "/aujourdhui"));
+</script></body></html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mely — 3 maquettes de l'écran « Aujourd'hui »</title>
+<style>
+/* ============================================================
+   Maquettes statiques de l'écran « Aujourd'hui » (étape 1).
+   Rien n'est fonctionnel ici : c'est pour choisir une ambiance.
+   Règle de lisibilité : le texte est TOUJOURS sur un aplat uni.
+   Les dégradés ne servent qu'aux contours, bandeaux et décors.
+   ============================================================ */
+
+/* Police de titre locale (copiée de Tsuzuku, licence OFL). */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Atkinson Hyperlegible n'est pas encore dans le dossier :
+   en attendant, on retombe sur la police système. */
+:root {
+  --texte: "Atkinson Hyperlegible", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --titre: "Fredoka", ui-rounded, "Arial Rounded MT Bold", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--texte);
+  font-size: 17px;
+  line-height: 1.5;
+  background: #170817;
+  color: #fff;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Page de présentation (PC) ---------- */
+.entete {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 20px 8px;
+}
+.entete h1 { font-family: var(--titre); font-weight: 600; font-size: 28px; }
+.entete p { color: #e9d6ea; max-width: 70ch; }
+
+/* Sélecteur visible seulement sur téléphone */
+.selecteur {
+  display: none;
+  gap: 8px;
+  padding: 12px 16px;
+  position: sticky; top: 0; z-index: 5;
+  background: #170817;
+}
+.selecteur button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 2px solid #6b3d6c;
+  background: #2a0f2b;
+  color: #fff;
+  font: 600 16px var(--titre);
+}
+.selecteur button[aria-pressed="true"] { border-color: #ffc93c; background: #4a1d4b; }
+
+.galerie {
+  display: flex;
+  gap: 36px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 20px 20px 60px;
+}
+.bloc { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bloc h2 { font-family: var(--titre); font-weight: 600; font-size: 22px; }
+.bloc .note { max-width: 375px; color: #e9d6ea; font-size: 15px; }
+
+/* Cadre de téléphone 375 × 812 */
+.tel {
+  width: 375px;
+  height: 812px;
+  border-radius: 48px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 10px #0b030b, 0 30px 60px rgba(0,0,0,.5);
+}
+.ecran {
+  position: absolute; inset: 0;
+  overflow-y: auto;
+  background: var(--fond);
+  color: var(--encre);
+  padding: 54px 18px 110px; /* 54 = zone de l'encoche (safe-area) */
+}
+
+/* Sur un vrai téléphone : une maquette à la fois, plein écran */
+@media (max-width: 820px) {
+  .entete { display: none; }
+  .selecteur { display: flex; }
+  .galerie { padding: 0; gap: 0; }
+  .bloc { display: none; width: 100%; }
+  .bloc.actif { display: flex; }
+  .bloc h2, .bloc .note { display: none; }
+  .tel { width: 100%; height: auto; min-height: calc(100vh - 72px); border-radius: 0; box-shadow: none; }
+  .ecran { position: relative; padding-top: 16px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .barre { position: fixed !important; }
+}
+
+/* ============================================================
+   Composants communs aux 3 ambiances (couleurs via variables)
+   ============================================================ */
+
+/* Ligne du haut : date + bouton « Ça ne va pas » */
+.haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.date { font-size: 15px; color: var(--doux); }
+.sos {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--sos-bord);
+  background: var(--carte);
+  color: var(--encre);
+  font: 600 15px var(--texte);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+.bonjour {
+  font-family: var(--titre);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 10px 0 14px;
+}
+
+/* Carte « message du jour » avec la mascotte */
+.message {
+  display: flex; gap: 12px; align-items: center;
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.message svg { flex: none; width: 64px; height: 64px; }
+.message p { font-size: 17px; }
+.message small { display: block; color: var(--doux); font-size: 14px; }
+
+/* Série de jours */
+.serie {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--carte);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: 600 15px var(--texte);
+  margin-bottom: 14px;
+  animation: pop .6s cubic-bezier(.3,1.6,.5,1) both .3s;
+}
+
+/* Carte générique : un liseré dégradé en haut, texte sur aplat */
+.carte {
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 14px 16px 16px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.carte::before {               /* liseré décoratif, sans texte dessus */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: var(--liseré);
+}
+.carte h3 {
+  font-family: var(--titre); font-weight: 600; font-size: 19px;
+  margin: 4px 0 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* Prises à cocher */
+.prise {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--trait);
+}
+.prise:first-of-type { border-top: 0; }
+.case {
+  flex: none; width: 34px; height: 34px; border-radius: 12px;
+  border: 3px solid var(--accent);
+  display: grid; place-items: center;
+  font-size: 18px; font-weight: 700;
+}
+.prise.fait .case { background: var(--accent); color: var(--sur-accent); }
+.prise.fait .nom { text-decoration: line-through; color: var(--doux); }
+.prise .heure { margin-left: auto; color: var(--doux); font-size: 15px; }
+
+/* Prochain RDV / devoir */
+.rdv { display: flex; gap: 12px; align-items: center; }
+.pastille {
+  flex: none; width: 56px; border-radius: 18px;
+  background: var(--fond); text-align: center; padding: 6px 0;
+  font-family: var(--titre); line-height: 1.1;
+}
+.pastille b { display: block; font-size: 22px; }
+.pastille span { font-size: 13px; }
+.etapes { display: flex; gap: 6px; margin-top: 6px; }
+.etapes i { flex: 1; height: 8px; border-radius: 8px; background: var(--trait); }
+.etapes i.ok { background: var(--accent); }
+
+/* LE gros bouton : contour dégradé + intérieur uni avec le texte.
+   C'est le seul élément qui « brille » sur l'écran. */
+.seance {
+  display: block; width: 100%;
+  border: 0; border-radius: 999px;
+  padding: 5px;
+  background: var(--degrade);
+  box-shadow: 0 0 28px var(--halo);
+  margin: 6px 0 18px;
+  animation: lueur 3s ease-in-out infinite alternate;
+}
+.seance span {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 64px;
+  border-radius: 999px;
+  background: var(--bouton);
+  color: var(--sur-bouton);
+  font: 600 21px var(--titre);
+}
+.seance:active { transform: scale(.96); }
+
+/* Barre d'onglets du bas (icône + mot) */
+.barre {
+  position: absolute; left: 12px; right: 12px; bottom: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex; justify-content: space-around;
+  background: var(--barre);
+  border-radius: 28px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.barre a {
+  flex: 1;
+  min-height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--encre-barre);
+  text-decoration: none;
+  border-radius: 22px;
+}
+.barre a .ico { font-size: 21px; line-height: 1.1; }
+.barre a.ici { background: var(--carte-forte); color: var(--encre); }
+
+
+/* Petites étoiles décoratives après le titre */
+.eclats { display: inline-flex; gap: 4px; vertical-align: middle; }
+.eclats svg { width: 20px; height: 20px; }
+.eclats svg.petit { width: 11px; height: 11px; align-self: flex-start; }
+
+/* L'onglet « Aujourd'hui » a le mot le plus long : un peu plus de place */
+.barre a { white-space: nowrap; }
+.barre a:first-child { flex: 1.4; }
+
+/* Décor : paillettes et étoiles (jamais sous du texte) */
+.deco { position: absolute; pointer-events: none; }
+
+/* Animations (courtes, transform/opacity uniquement) */
+@keyframes pop {
+  0% { transform: scale(.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes lueur {
+  from { box-shadow: 0 0 14px var(--halo); }
+  to   { box-shadow: 0 0 30px var(--halo); }
+}
+@keyframes flotte {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+.mascotte { animation: flotte 1.6s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ============================================================
+   Ambiance A — Bonbon pop (fond rose pâle)
+   ============================================================ */
+.m-bonbon {
+  --fond: #ffe9f0;
+  --carte: #ffffff;
+  --carte-forte: #ffd3e3;
+  --encre: #2a0f2b;
+  --doux: #6b3a5c;
+  --trait: #f6cfdd;
+  --accent: #d1006b;          /* rose fluo assombri pour l'AA sur blanc */
+  --sur-accent: #ffffff;
+  --liseré: linear-gradient(90deg, #ff2e93, #8b3dff);
+  --degrade: linear-gradient(90deg, #ff2e93, #8b3dff);
+  --halo: rgba(255,46,147,.45);
+  --bouton: #ffffff;
+  --sur-bouton: #2a0f2b;
+  --barre: #2a0f2b;
+  --encre-barre: #ffd3e3;
+  --sos-bord: #ff2e93;
+}
+.m-bonbon .barre a.ici { background: #ff2e93; color: #2a0f2b; }
+
+/* ============================================================
+   Ambiance B — Galaxie paillettes (fond prune)
+   ============================================================ */
+.m-galaxie {
+  --fond: #2a0f2b;
+  --carte: #3f1a45;
+  --carte-forte: #5a2a66;
+  --encre: #ffffff;
+  --doux: #e4c9ee;
+  --trait: #5a2a66;
+  --accent: #b88bff;          /* violet électrique éclairci pour l'AA sur prune */
+  --sur-accent: #2a0f2b;
+  --liseré: linear-gradient(90deg, #8b3dff, #ff2e93);
+  --degrade: linear-gradient(90deg, #8b3dff, #ff2e93, #ffc93c);
+  --halo: rgba(139,61,255,.6);
+  --bouton: #2a0f2b;
+  --sur-bouton: #ffffff;
+  --barre: #3f1a45;
+  --encre-barre: #e4c9ee;
+  --sos-bord: #b88bff;
+}
+
+/* ============================================================
+   Ambiance C — Sunset néon (fond prune + bandeau coucher de soleil)
+   ============================================================ */
+.m-sunset {
+  --fond: #22091f;
+  --carte: #3a1230;
+  --carte-forte: #5a1d47;
+  --encre: #fff6ee;
+  --doux: #ffd2c4;
+  --trait: #5a1d47;
+  --accent: #ff8a7a;          /* corail éclairci pour l'AA sur prune */
+  --sur-accent: #22091f;
+  --liseré: linear-gradient(90deg, #ff6f61, #ffc93c);
+  --degrade: linear-gradient(90deg, #ff2e93, #ff6f61, #ffc93c);
+  --halo: rgba(255,111,97,.55);
+  --bouton: #22091f;
+  --sur-bouton: #fff6ee;
+  --barre: #3a1230;
+  --encre-barre: #ffd2c4;
+  --sos-bord: #ff8a7a;
+}
+/* Bandeau décoratif en haut (aucun texte posé dessus) */
+.m-sunset .soleil {
+  position: absolute; left: 0; right: 0; top: 0; height: 150px;
+  background:
+    radial-gradient(circle at 50% 120%, #ffc93c 0 18%, transparent 19%),
+    linear-gradient(180deg, #8b3dff 0%, #ff2e93 55%, #ff6f61 100%);
+  border-radius: 0 0 40px 40px;
+}
+.m-sunset .soleil::after {   /* lignes « rétro » du soleil */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+  background: repeating-linear-gradient(180deg, transparent 0 7px, #22091f 7px 10px);
+  border-radius: 0 0 40px 40px;
+}
+.m-sunset .sous-soleil { position: relative; margin-top: 86px; }
+.m-sunset .haut { position: relative; }
+.m-sunset .haut .date, .m-sunset .haut .sos { background: #22091f; }
+.m-sunset .haut .date { padding: 6px 12px; border-radius: 999px; color: #fff6ee; }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <h1>Mely — l'écran « Aujourd'hui » en 3 ambiances</h1>
+  <p>Maquettes statiques au format iPhone (375 × 812). Le texte est toujours sur un fond uni ; les dégradés ne servent qu'aux contours et aux décors. Le bouton « Ma séance de 5 minutes » est le seul élément qui brille.</p>
+</header>
+
+<nav class="selecteur" aria-label="Choisir la maquette">
+  <button data-cible="a" aria-pressed="true">A · Bonbon</button>
+  <button data-cible="b" aria-pressed="false">B · Galaxie</button>
+  <button data-cible="c" aria-pressed="false">C · Sunset</button>
+</nav>
+
+<!-- Mascotte originale « Pépite » : une petite goutte ronde avec une étoile.
+     Définie une fois, réutilisée dans les 3 maquettes avec sa couleur. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pepite" viewBox="0 0 64 64">
+      <!-- étoile sur la tête -->
+      <path d="M32 2l3 6.5 7 .8-5.2 4.8 1.4 7L32 17.6 25.8 21l1.4-7L22 9.3l7-.8z" fill="#ffc93c"/>
+      <!-- corps -->
+      <path d="M32 16c13 0 24 10 24 24 0 12-10 20-24 20S8 52 8 40c0-14 11-24 24-24z" fill="var(--corps, #ff2e93)"/>
+      <!-- reflet -->
+      <ellipse cx="22" cy="30" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-30 22 30)"/>
+      <!-- yeux -->
+      <ellipse cx="25" cy="40" rx="3.2" ry="4" fill="#2a0f2b"/>
+      <ellipse cx="39" cy="40" rx="3.2" ry="4" fill="#2a0f2b"/>
+      <circle cx="26" cy="38.6" r="1.1" fill="#fff"/>
+      <circle cx="40" cy="38.6" r="1.1" fill="#fff"/>
+      <!-- joues -->
+      <ellipse cx="19" cy="47" rx="4" ry="2.4" fill="#fff" opacity=".35"/>
+      <ellipse cx="45" cy="47" rx="4" ry="2.4" fill="#fff" opacity=".35"/>
+      <!-- sourire -->
+      <path d="M27 48q5 4.5 10 0" stroke="#2a0f2b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="etoile" viewBox="0 0 20 20">
+      <path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="galerie">
+
+  <!-- =================== A · BONBON POP =================== -->
+  <section class="bloc actif" data-id="a">
+    <h2>A · Bonbon pop</h2>
+    <div class="tel m-bonbon">
+      <div class="ecran">
+
+        <div class="haut">
+          <span class="date">Dimanche 20 décembre</span>
+          <button class="sos">🫶 Ça ne va pas</button>
+        </div>
+        <h1 class="bonjour">Coucou Melyna <span class="eclats" aria-hidden="true"><svg style="fill:#ff2e93"><use href="#etoile"/></svg><svg class="petit" style="fill:#8b3dff"><use href="#etoile"/></svg></span></h1>
+
+        <div class="message">
+          <svg class="mascotte" style="--corps:#ff2e93"><use href="#pepite"/></svg>
+          <p>Un pas à la fois, c'est déjà avancer.<small>Pépite, ta coéquipière</small></p>
+        </div>
+
+        <span class="serie">🔥 4 jours de suite</span>
+
+        <div class="carte">
+          <h3>💊 Mes prises</h3>
+          <div class="prise fait"><span class="case">✓</span><span class="nom">Traitement du matin</span><span class="heure">7 h 30</span></div>
+          <div class="prise"><span class="case"></span><span class="nom">Traitement de midi</span><span class="heure">12 h 15</span></div>
+          <div class="prise"><span class="case"></span><span class="nom">Traitement du soir</span><span class="heure">20 h</span></div>
+        </div>
+
+        <div class="carte">
+          <h3>📅 À venir</h3>
+          <div class="rdv">
+            <div class="pastille"><b>22</b><span>déc.</span></div>
+            <div><b>Ergothérapie</b><br><span style="color:var(--doux)">Mardi · 14 h · rappel la veille</span></div>
+          </div>
+        </div>
+
+        <button class="seance"><span>✨ Ma séance de 5 minutes</span></button>
+      </div>
+
+      <nav class="barre">
+        <a class="ici"><span class="ico">🏠</span>Aujourd'hui</a>
+        <a><span class="ico">⏰</span>Rappels</a>
+        <a><span class="ico">🎯</span>Jeux</a>
+        <a><span class="ico">🌙</span>Calme</a>
+        <a><span class="ico">🌟</span>Moi</a>
+      </nav>
+    </div>
+    <p class="note">Clair, frais, très « appli bien-être ». Cartes blanches, liserés rose → violet, barre du bas prune pour ancrer l'écran.</p>
+  </section>
+
+  <!-- =================== B · GALAXIE PAILLETTES =================== -->
+  <section class="bloc" data-id="b">
+    <h2>B · Galaxie paillettes</h2>
+    <div class="tel m-galaxie">
+      <div class="ecran">
+        
+
+        <div class="haut">
+          <span class="date">Dimanche 20 décembre</span>
+          <button class="sos">🫶 Ça ne va pas</button>
+        </div>
+        <h1 class="bonjour">Bonsoir Melyna <span class="eclats" aria-hidden="true"><svg style="fill:#ffc93c"><use href="#etoile"/></svg><svg class="petit" style="fill:#ff2e93"><use href="#etoile"/></svg><svg class="petit" style="fill:#ffc93c"><use href="#etoile"/></svg></span></h1>
+
+        <div class="message">
+          <svg class="mascotte" style="--corps:#8b3dff"><use href="#pepite"/></svg>
+          <p>Tu as le droit d'aller à ton rythme.<small>Pépite, ta coéquipière</small></p>
+        </div>
+
+        <span class="serie">⭐ 4 jours de suite</span>
+
+        <div class="carte">
+          <h3>💊 Mes prises</h3>
+          <div class="prise fait"><span class="case">✓</span><span class="nom">Traitement du matin</span><span class="heure">7 h 30</span></div>
+          <div class="prise fait"><span class="case">✓</span><span class="nom">Traitement de midi</span><span class="heure">12 h 15</span></div>
+          <div class="prise"><span class="case"></span><span class="nom">Traitement du soir</span><span class="heure">20 h</span></div>
+        </div>
+
+        <div class="carte">
+          <h3>📚 Devoir CNED</h3>
+          <b>Anglais · rédaction</b><br>
+          <span style="color:var(--doux)">2 étapes sur 4 · à rendre jeudi</span>
+          <div class="etapes"><i class="ok"></i><i class="ok"></i><i></i><i></i></div>
+        </div>
+
+        <button class="seance"><span>🚀 Ma séance de 5 minutes</span></button>
+      </div>
+
+      <nav class="barre">
+        <a class="ici"><span class="ico">🏠</span>Aujourd'hui</a>
+        <a><span class="ico">⏰</span>Rappels</a>
+        <a><span class="ico">🎯</span>Jeux</a>
+        <a><span class="ico">🌙</span>Calme</a>
+        <a><span class="ico">🌟</span>Moi</a>
+      </nav>
+    </div>
+    <p class="note">Sombre et doux pour les yeux le soir. Étoiles dorées dans les marges, contour violet → rose → doré sur le bouton.</p>
+  </section>
+
+  <!-- =================== C · SUNSET NÉON =================== -->
+  <section class="bloc" data-id="c">
+    <h2>C · Sunset néon</h2>
+    <div class="tel m-sunset">
+      <div class="ecran">
+        <div class="soleil" aria-hidden="true"></div>
+
+        <div class="haut">
+          <span class="date">Dim. 20 déc.</span>
+          <button class="sos">🫶 Ça ne va pas</button>
+        </div>
+
+        <div class="sous-soleil">
+          <div class="message">
+            <svg class="mascotte" style="--corps:#ff6f61"><use href="#pepite"/></svg>
+            <p><b style="font-family:var(--titre);font-size:22px">Hey Melyna !</b><br>Petit effort, grande fierté.</p>
+          </div>
+
+          <span class="serie">🔥 4 jours de suite</span>
+
+          <div class="carte">
+            <h3>💊 Mes prises</h3>
+            <div class="prise fait"><span class="case">✓</span><span class="nom">Traitement du matin</span><span class="heure">7 h 30</span></div>
+            <div class="prise"><span class="case"></span><span class="nom">Traitement de midi</span><span class="heure">12 h 15</span></div>
+            <div class="prise"><span class="case"></span><span class="nom">Traitement du soir</span><span class="heure">20 h</span></div>
+          </div>
+
+          <div class="carte">
+            <h3>📅 À venir</h3>
+            <div class="rdv">
+              <div class="pastille"><b>22</b><span>déc.</span></div>
+              <div><b>Ergothérapie</b><br><span style="color:var(--doux)">Mardi · 14 h</span></div>
+            </div>
+          </div>
+
+          <button class="seance"><span>⚡ Ma séance de 5 minutes</span></button>
+        </div>
+      </div>
+
+      <nav class="barre">
+        <a class="ici"><span class="ico">🏠</span>Aujourd'hui</a>
+        <a><span class="ico">⏰</span>Rappels</a>
+        <a><span class="ico">🎯</span>Jeux</a>
+        <a><span class="ico">🌙</span>Calme</a>
+        <a><span class="ico">🌟</span>Moi</a>
+      </nav>
+    </div>
+    <p class="note">Le plus « waouh » : bandeau coucher de soleil rétro en haut, cartes prune, accents corail et doré.</p>
+  </section>
+
+</main>
+
+<script>
+  // Sur téléphone : un bouton par maquette, une seule affichée à la fois.
+  document.querySelectorAll('.selecteur button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.selecteur button').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      document.querySelectorAll('.bloc').forEach(function (s) {
+        s.classList.toggle('actif', s.dataset.id === b.dataset.cible);
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+</script>
+</body>
+</html>
